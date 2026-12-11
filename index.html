@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>저녁 식사 룰렛</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background:#f4f4f4;
+    padding-top:100px;
+}
+.container{
+    background:white;
+    max-width:500px;
+    margin:auto;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+h1{
+    color:#333;
+}
+#result{
+    font-size:32px;
+    font-weight:bold;
+    margin:30px 0;
+    color:#2563eb;
+}
+button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:15px 30px;
+    font-size:18px;
+    border-radius:10px;
+    cursor:pointer;
+}
+button:hover{
+    background:#1d4ed8;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🍽️ 저녁 식사 룰렛</h1>
+    <div id="result">❓</div>
+    <button onclick="spinRoulette()">룰렛 돌리기</button>
+</div>
+
+<script>
+const menus = [
+    "🍕 피자",
+    "🍗 치킨",
+    "🌶️ 마라탕",
+    "🥡 탕수육",
+    "🍔 햄버거",
+    "🥪 샌드위치"
+];
+
+function spinRoulette() {
+    let count = 0;
+
+    const interval = setInterval(() => {
+        document.getElementById("result").innerText =
+            menus[Math.floor(Math.random() * menus.length)];
+
+        count++;
+
+        if (count > 20) {
+            clearInterval(interval);
+
+            document.getElementById("result").innerText =
+                menus[Math.floor(Math.random() * menus.length)];
+        }
+    }, 80);
+}
+</script>
+
+</body>
+</html>
