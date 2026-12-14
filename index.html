@@ -3,184 +3,1006 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>오늘 저녁 뭐 먹지? 🎡</title>
+
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f5f6fa;text-align:center;margin:0;padding:30px 15px;color:#333}
-.container{background:white;max-width:520px;margin:auto;padding:30px 20px;border-radius:20px;box-shadow:0 5px 20px #0001}
-h1{font-size:26px}
-.subtitle{color:#777;font-size:14px}
-#result{font-size:34px;font-weight:bold;color:#ff6b35;margin:30px 0;min-height:45px}
-button{border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6;cursor:not-allowed}
-button:focus-visible,input:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
-#spin{background:#ff6b35;color:white;width:100%}
-.history-section{margin-top:30px;padding:20px 15px;background:#fff7ed;border:2px solid #fed7aa;border-radius:16px}
-.history-section h2{font-size:20px}
-.history-list{list-style:none;padding:0;display:grid;gap:10px;max-height:360px;overflow-y:auto}
-.history-list li{background:white;border:1px solid #f2d6c2;border-radius:12px;padding:13px;text-align:left;font-weight:bold}
-.history-list li:first-child{background:#ffedd5;border:2px solid #f97316}
-#clearHistory{background:#fee2e2;color:#991b1b;margin-top:12px}
-.map-section{margin-top:25px}
-input{width:100%;padding:14px;border:1px solid #ccc;border-radius:10px;font-size:16px;margin:10px 0}
-#locationButton{background:#e5e7eb;width:100%;margin-bottom:10px}
-#searchButton{background:#2563eb;color:white;width:100%}
-#message{color:#666;font-size:13px;line-height:1.6}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f6fa;
+    text-align: center;
+    margin: 0;
+    padding: 30px 15px;
+    color: #333;
+}
+
+.container {
+    background: white;
+    max-width: 520px;
+    margin: auto;
+    padding: 30px 20px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px #0001;
+}
+
+h1 {
+    font-size: 26px;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 14px;
+}
+
+button {
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
+/* =========================
+   메뉴 선택 영역
+========================= */
+
+.menu-section {
+    margin-top: 25px;
+    padding: 20px 15px;
+    background: #f0f7ff;
+    border: 2px solid #bfdbfe;
+    border-radius: 16px;
+}
+
+.menu-section h2 {
+    font-size: 21px;
+    margin-top: 0;
+}
+
+.menu-count {
+    font-size: 15px;
+    font-weight: bold;
+    color: #1d4ed8;
+    margin: 15px 0;
+}
+
+.menu-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.menu-controls button {
+    flex: 1;
+    padding: 12px 8px;
+    font-size: 14px;
+}
+
+#selectAll {
+    background: #2563eb;
+    color: white;
+}
+
+#deselectAll {
+    background: #e5e7eb;
+    color: #333;
+}
+
+/* 메뉴 토글 버튼 */
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 10px;
+    border-radius: 10px;
+    border: 2px solid #d1d5db;
+    background: #f3f4f6;
+    color: #6b7280;
+    font-size: 14px;
+    transition: background .15s, border-color .15s;
+}
+
+.menu-toggle.active {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1d4ed8;
+}
+
+.menu-name {
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.toggle-status {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.menu-toggle.active .toggle-status {
+    color: #1d4ed8;
+}
+
+.menu-toggle:not(.active) .toggle-status {
+    color: #6b7280;
+}
+
+/* =========================
+   룰렛 결과
+========================= */
+
+.roulette-section {
+    margin-top: 30px;
+}
+
+#result {
+    font-size: 34px;
+    font-weight: bold;
+    color: #e85a25;
+    margin: 25px 0;
+    min-height: 45px;
+}
+
+#spin {
+    background: #ff6b35;
+    color: white;
+    width: 100%;
+}
+
+#spin:hover:not(:disabled) {
+    background: #e85a25;
+}
+
+/* =========================
+   최근 결과
+========================= */
+
+.history-section {
+    margin-top: 30px;
+    padding: 20px 15px;
+    background: #fff7ed;
+    border: 2px solid #fed7aa;
+    border-radius: 16px;
+}
+
+.history-section h2 {
+    font-size: 20px;
+}
+
+.history-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.history-list li {
+    background: white;
+    border: 1px solid #f2d6c2;
+    border-radius: 12px;
+    padding: 13px;
+    text-align: left;
+    font-weight: bold;
+}
+
+.history-list li:first-child {
+    background: #ffedd5;
+    border: 2px solid #f97316;
+}
+
+#clearHistory {
+    background: #fee2e2;
+    color: #991b1b;
+    margin-top: 12px;
+}
+
+/* =========================
+   네이버 지도
+========================= */
+
+.map-section {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+#locationButton {
+    background: #e5e7eb;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+#searchButton {
+    background: #03a852;
+    color: white;
+    width: 100%;
+}
+
+#message {
+    color: #555;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 380px) {
+    .container {
+        padding: 20px 12px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    .menu-toggle {
+        padding: 10px 7px;
+        font-size: 12px;
+    }
+
+    .toggle-status {
+        font-size: 11px;
+    }
+}
 </style>
 </head>
+
 <body>
+
 <main class="container">
-<h1>🎡 오늘 저녁 뭐 먹지?</h1>
-<p class="subtitle">메뉴 고민은 룰렛에게 맡겨보세요!</p>
- 
-<div id="result" aria-live="polite">🍽️ 무엇을 먹을까요?</div>
-<button id="spin">🎲 룰렛 돌리기</button>
- 
-<section class="history-section">
-<h2>📋 최근 룰렛 결과</h2>
-<p id="historyCount">저장된 결과 0개</p>
-<ol id="historyList" class="history-list"></ol>
-<p id="historyEmpty">아직 기록이 없습니다.</p>
-<button id="clearHistory">🗑️ 최근 기록 초기화</button>
-</section>
- 
-<section class="map-section">
-<h2>🗺️ 음식 전문점 찾기</h2>
-<input id="regionInput" placeholder="지역 입력 (예: 광주 충장로)" aria-label="검색 지역">
-<button id="locationButton">📍 현재 위치 확인</button>
-<button id="searchButton">🔎 네이버 지도에서 전문점 찾기</button>
-<p id="message" aria-live="polite"></p>
-</section>
+
+    <h1>🎡 오늘 저녁 뭐 먹지?</h1>
+
+    <p class="subtitle">
+        메뉴 고민은 룰렛에게 맡겨보세요!
+    </p>
+
+    <!-- =========================
+         메뉴 선택 토글
+    ========================= -->
+
+    <section class="menu-section">
+
+        <h2>🍽️ 룰렛 메뉴 선택</h2>
+
+        <p class="subtitle">
+            먹고 싶은 음식은 ON,<br>
+            제외하고 싶은 음식은 OFF로 설정하세요.
+        </p>
+
+        <p id="menuCount" class="menu-count">
+            선택된 메뉴: 30 / 30
+        </p>
+
+        <div class="menu-controls">
+
+            <button id="selectAll" type="button">
+                ✅ 전체 선택
+            </button>
+
+            <button id="deselectAll" type="button">
+                ❌ 전체 해제
+            </button>
+
+        </div>
+
+        <div id="menuGrid" class="menu-grid">
+        </div>
+
+    </section>
+
+    <!-- =========================
+         룰렛 결과
+    ========================= -->
+
+    <section class="roulette-section">
+
+        <h2>🎲 오늘의 저녁 메뉴</h2>
+
+        <div id="result" aria-live="polite">
+            🍽️ 무엇을 먹을까요?
+        </div>
+
+        <button id="spin" type="button">
+            🎲 룰렛 돌리기
+        </button>
+
+    </section>
+
+    <!-- =========================
+         최근 결과
+    ========================= -->
+
+    <section class="history-section">
+
+        <h2>📋 최근 룰렛 결과</h2>
+
+        <p id="historyCount">
+            저장된 결과 0 / 5
+        </p>
+
+        <ol id="historyList" class="history-list">
+        </ol>
+
+        <p id="historyEmpty">
+            아직 기록이 없습니다.
+        </p>
+
+        <button id="clearHistory" type="button">
+            🗑️ 최근 기록 초기화
+        </button>
+
+    </section>
+
+    <!-- =========================
+         네이버 지도
+    ========================= -->
+
+    <section class="map-section">
+
+        <h2>🗺️ 음식 전문점 찾기</h2>
+
+        <input
+            id="regionInput"
+            placeholder="지역 입력 (예: 광주 충장로)"
+            aria-label="검색 지역"
+        >
+
+        <button id="locationButton" type="button">
+            📍 현재 위치 확인
+        </button>
+
+        <button id="searchButton" type="button">
+            🔎 네이버 지도에서 전문점 찾기
+        </button>
+
+        <p id="message" aria-live="polite"></p>
+
+    </section>
+
 </main>
- 
+
 <script>
+"use strict";
+
+// ========================================
+// 1. 저녁 메뉴 30개
+// ========================================
+
 const menus = [
-"🍕 피자","🍗 치킨","🌶️ 마라탕","🥢 탕수육","🍔 햄버거",
-"🥪 샌드위치","🍜 라면","🍣 초밥","🍝 파스타","🥩 삼겹살",
-"🍲 김치찌개","🍲 된장찌개","🍛 카레","🍚 볶음밥","🍜 짜장면",
-"🍜 짬뽕","🥟 만두","🍖 갈비","🍗 닭갈비","🍱 도시락",
-"🍜 우동","🍲 부대찌개","🍖 족발","🍖 보쌈","🍚 비빔밥",
-"🍲 순두부찌개","🍜 쌀국수","🥘 떡볶이","🍤 돈가스","🥗 샐러드"
+    "🍕 피자",
+    "🍗 치킨",
+    "🌶️ 마라탕",
+    "🥢 탕수육",
+    "🍔 햄버거",
+    "🥪 샌드위치",
+    "🍜 라면",
+    "🍣 초밥",
+    "🍝 파스타",
+    "🥩 삼겹살",
+    "🍲 김치찌개",
+    "🍲 된장찌개",
+    "🍛 카레",
+    "🍚 볶음밥",
+    "🍜 짜장면",
+    "🍜 짬뽕",
+    "🥟 만두",
+    "🍖 갈비",
+    "🍗 닭갈비",
+    "🍱 도시락",
+    "🍜 우동",
+    "🍲 부대찌개",
+    "🍖 족발",
+    "🍖 보쌈",
+    "🍚 비빔밥",
+    "🍲 순두부찌개",
+    "🍜 쌀국수",
+    "🥘 떡볶이",
+    "🍤 돈가스",
+    "🥗 샐러드"
 ];
- 
-const KEY = "dinnerRouletteHistory";
+
+// ========================================
+// 2. 저장 키
+// ========================================
+
+const HISTORY_KEY = "dinnerRouletteHistory";
+const MENU_KEY = "dinnerRouletteSelectedMenus";
+
+// ========================================
+// 3. HTML 요소
+// ========================================
+
 const result = document.getElementById("result");
 const spin = document.getElementById("spin");
+
+const menuGrid = document.getElementById("menuGrid");
+const menuCount = document.getElementById("menuCount");
+
 const list = document.getElementById("historyList");
 const empty = document.getElementById("historyEmpty");
 const count = document.getElementById("historyCount");
+
 const message = document.getElementById("message");
 const regionInput = document.getElementById("regionInput");
- 
+
+// ========================================
+// 4. 기본 변수
+// ========================================
+
 let history = [];
 let selectedMenu = "";
 let currentCoordinates = null;
- 
-try {
-  const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
-  if (Array.isArray(saved)) {
-    history = saved.filter(item => typeof item === "string");
-  }
-} catch(e) {
-  console.warn("기록 불러오기 실패", e);
-}
- 
-function renderHistory() {
-  list.replaceChildren();
-  empty.hidden = history.length > 0;
-  count.textContent = `저장된 결과 ${history.length}개`;
- 
-  [...history].reverse().forEach((menu,index) => {
-    const li = document.createElement("li");
-    li.textContent = `${index+1}. ${menu}${index===0?" ✨ 최신":""}`;
-    list.appendChild(li);
-  });
-}
- 
-function saveHistory(menu) {
-  history.push(menu);
-  try {
-    localStorage.setItem(KEY, JSON.stringify(history));
-  } catch(e) {
-    message.textContent = "저장 공간 문제로 기록이 영구 저장되지 않을 수 있습니다.";
-  }
-  renderHistory();
-}
- 
-spin.addEventListener("click", () => {
-  spin.disabled = true;
-  let ticks = 0;
-  const timer = setInterval(() => {
-    result.textContent = menus[Math.floor(Math.random()*menus.length)];
-    ticks++;
-    if (ticks >= 20) {
-      clearInterval(timer);
-      selectedMenu = menus[Math.floor(Math.random()*menus.length)];
-      result.textContent = selectedMenu;
-      saveHistory(selectedMenu);
-      spin.disabled = false;
+
+// 기본값: 모든 메뉴 선택
+let selectedMenus = [...menus];
+
+// ========================================
+// 5. 메뉴 선택 상태 불러오기
+// ========================================
+
+function loadSelectedMenus() {
+
+    try {
+
+        const saved = localStorage.getItem(MENU_KEY);
+
+        if (saved !== null) {
+
+            const parsed = JSON.parse(saved);
+
+            if (Array.isArray(parsed)) {
+
+                selectedMenus = menus.filter(
+                    menu => parsed.includes(menu)
+                );
+
+            }
+
+        }
+
+    } catch (error) {
+
+        console.warn(
+            "메뉴 선택 상태 불러오기 실패:",
+            error
+        );
+
     }
-  }, 80);
+
+}
+
+// ========================================
+// 6. 메뉴 선택 상태 저장
+// ========================================
+
+function saveSelectedMenus() {
+
+    try {
+
+        localStorage.setItem(
+            MENU_KEY,
+            JSON.stringify(selectedMenus)
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "메뉴 선택 상태 저장 실패:",
+            error
+        );
+
+    }
+
+}
+
+// ========================================
+// 7. 메뉴 토글 버튼 생성
+// ========================================
+
+function renderMenuToggles() {
+
+    menuGrid.replaceChildren();
+
+    menus.forEach(menu => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "menu-toggle";
+
+        const isActive = selectedMenus.includes(menu);
+
+        if (isActive) {
+            button.classList.add("active");
+        }
+
+        button.setAttribute(
+            "aria-pressed",
+            String(isActive)
+        );
+
+        const menuName = document.createElement("span");
+
+        menuName.className = "menu-name";
+        menuName.textContent = menu;
+
+        const status = document.createElement("span");
+
+        status.className = "toggle-status";
+        status.textContent = isActive ? "ON" : "OFF";
+
+        button.appendChild(menuName);
+        button.appendChild(status);
+
+        // 메뉴 클릭 시 ON/OFF 변경
+        button.addEventListener("click", () => {
+
+            if (spin.disabled) {
+                return;
+            }
+
+            if (selectedMenus.includes(menu)) {
+
+                // 선택된 메뉴 제외
+                selectedMenus = selectedMenus.filter(
+                    item => item !== menu
+                );
+
+            } else {
+
+                // 제외된 메뉴 다시 추가
+                selectedMenus.push(menu);
+
+            }
+
+            saveSelectedMenus();
+
+            renderMenuToggles();
+
+        });
+
+        menuGrid.appendChild(button);
+
+    });
+
+    updateMenuCount();
+
+}
+
+// ========================================
+// 8. 선택된 메뉴 개수 표시
+// ========================================
+
+function updateMenuCount() {
+
+    menuCount.textContent =
+        "선택된 메뉴: " +
+        selectedMenus.length +
+        " / " +
+        menus.length;
+
+    // 선택된 메뉴가 없으면 룰렛 차단
+    spin.disabled = selectedMenus.length === 0;
+
+    if (selectedMenus.length === 0) {
+
+        result.textContent = "⚠️ 메뉴를 선택해주세요.";
+
+    } else if (
+        result.textContent === "⚠️ 메뉴를 선택해주세요."
+    ) {
+
+        result.textContent = "🍽️ 무엇을 먹을까요?";
+
+    }
+
+}
+
+// ========================================
+// 9. 전체 선택
+// ========================================
+
+document.getElementById("selectAll")
+.addEventListener("click", () => {
+
+    if (spin.disabled && selectedMenus.length > 0) {
+        return;
+    }
+
+    selectedMenus = [...menus];
+
+    saveSelectedMenus();
+    renderMenuToggles();
+
 });
- 
-document.getElementById("clearHistory").addEventListener("click", () => {
-  if (!history.length) return;
-  if (!confirm("모든 룰렛 기록을 삭제할까요?")) return;
-  history = [];
-  try { localStorage.removeItem(KEY); } catch(e) {}
-  renderHistory();
+
+// ========================================
+// 10. 전체 해제
+// ========================================
+
+document.getElementById("deselectAll")
+.addEventListener("click", () => {
+
+    if (spin.disabled && selectedMenus.length > 0) {
+        return;
+    }
+
+    selectedMenus = [];
+
+    saveSelectedMenus();
+    renderMenuToggles();
+
 });
- 
-document.getElementById("locationButton").addEventListener("click", () => {
-  if (!navigator.geolocation) {
-    message.textContent = "이 브라우저에서는 위치 확인을 지원하지 않습니다.";
-    return;
-  }
-  message.textContent = "현재 위치를 확인하는 중입니다.";
-  navigator.geolocation.getCurrentPosition(
-    position => {
-      currentCoordinates = {
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude
-      };
-      regionInput.value = "";
-      message.textContent = "위치를 확인했습니다. 지도에서 주변 지역을 확인해주세요.";
-    },
-    () => {
-      currentCoordinates = null;
-      message.textContent = "위치 확인에 실패했습니다. 지역을 직접 입력해주세요.";
-    },
-    {timeout:10000}
-  );
+
+// ========================================
+// 11. 최근 결과 불러오기
+// ========================================
+
+function loadHistory() {
+
+    try {
+
+        const saved = JSON.parse(
+            localStorage.getItem(HISTORY_KEY) || "[]"
+        );
+
+        if (Array.isArray(saved)) {
+
+            history = saved
+                .filter(item => typeof item === "string")
+                .slice(-5);
+
+        }
+
+    } catch (error) {
+
+        console.warn("기록 불러오기 실패:", error);
+
+        history = [];
+
+    }
+
+}
+
+// ========================================
+// 12. 최근 결과 저장
+// ========================================
+
+function saveHistory(menu) {
+
+    history.push(menu);
+
+    // 최대 5개 유지
+    if (history.length > 5) {
+        history.shift();
+    }
+
+    try {
+
+        localStorage.setItem(
+            HISTORY_KEY,
+            JSON.stringify(history)
+        );
+
+    } catch (error) {
+
+        console.warn("기록 저장 실패:", error);
+
+    }
+
+    renderHistory();
+
+}
+
+// ========================================
+// 13. 최근 결과 화면 표시
+// ========================================
+
+function renderHistory() {
+
+    list.replaceChildren();
+
+    empty.hidden = history.length > 0;
+
+    count.textContent =
+        "저장된 결과 " +
+        history.length +
+        " / 5";
+
+    [...history].reverse().forEach(
+        (menu, index) => {
+
+            const li = document.createElement("li");
+
+            li.textContent =
+                (index + 1) +
+                ". " +
+                menu +
+                (index === 0 ? " ✨ 최신" : "");
+
+            list.appendChild(li);
+
+        }
+    );
+
+}
+
+// ========================================
+// 14. 룰렛 실행
+// ========================================
+
+spin.addEventListener("click", () => {
+
+    if (
+        spin.disabled ||
+        selectedMenus.length === 0
+    ) {
+        return;
+    }
+
+    spin.disabled = true;
+
+    // 실행 중 메뉴 변경 방지
+    menuGrid.querySelectorAll("button")
+        .forEach(button => button.disabled = true);
+
+    document.getElementById("selectAll").disabled = true;
+    document.getElementById("deselectAll").disabled = true;
+
+    let ticks = 0;
+
+    const timer = setInterval(() => {
+
+        // 선택된 메뉴에서만 추첨
+        const randomIndex = Math.floor(
+            Math.random() * selectedMenus.length
+        );
+
+        result.textContent =
+            selectedMenus[randomIndex];
+
+        ticks++;
+
+        if (ticks >= 20) {
+
+            clearInterval(timer);
+
+            // 최종 결과
+            const finalIndex = Math.floor(
+                Math.random() * selectedMenus.length
+            );
+
+            selectedMenu = selectedMenus[finalIndex];
+
+            result.textContent = selectedMenu;
+
+            // 최근 결과 누적
+            saveHistory(selectedMenu);
+
+            // 버튼 다시 활성화
+            spin.disabled = false;
+
+            menuGrid.querySelectorAll("button")
+                .forEach(button => button.disabled = false);
+
+            document.getElementById("selectAll").disabled = false;
+            document.getElementById("deselectAll").disabled = false;
+
+            message.textContent =
+                "🎉 " + selectedMenu +
+                " 전문점을 검색할 수 있습니다.";
+
+        }
+
+    }, 80);
+
 });
- 
+
+// ========================================
+// 15. 최근 기록 초기화
+// ========================================
+
+document.getElementById("clearHistory")
+.addEventListener("click", () => {
+
+    if (!history.length) {
+        return;
+    }
+
+    if (!confirm("모든 룰렛 기록을 삭제할까요?")) {
+        return;
+    }
+
+    history = [];
+
+    try {
+
+        localStorage.removeItem(HISTORY_KEY);
+
+    } catch (error) {
+
+        console.warn("기록 삭제 실패:", error);
+
+    }
+
+    renderHistory();
+
+});
+
+// ========================================
+// 16. 현재 위치 확인
+// ========================================
+
+document.getElementById("locationButton")
+.addEventListener("click", () => {
+
+    if (!navigator.geolocation) {
+
+        message.textContent =
+            "이 브라우저에서는 위치 확인을 지원하지 않습니다.";
+
+        return;
+    }
+
+    message.textContent =
+        "현재 위치를 확인하는 중입니다.";
+
+    navigator.geolocation.getCurrentPosition(
+
+        position => {
+
+            currentCoordinates = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude
+            };
+
+            regionInput.value = "";
+
+            message.textContent =
+                "위치를 확인했습니다. " +
+                "지도에서 주변 지역을 확인해주세요.";
+
+        },
+
+        () => {
+
+            currentCoordinates = null;
+
+            message.textContent =
+                "위치 확인에 실패했습니다. " +
+                "지역을 직접 입력해주세요.";
+
+        },
+
+        {
+            timeout: 10000
+        }
+
+    );
+
+});
+
+// ========================================
+// 17. 지역 입력
+// ========================================
+
 regionInput.addEventListener("input", () => {
-  currentCoordinates = null;
+
+    currentCoordinates = null;
+
 });
- 
-document.getElementById("searchButton").addEventListener("click", () => {
-  if (!selectedMenu) {
-    message.textContent = "먼저 룰렛을 돌려주세요.";
-    return;
-  }
-  const food = selectedMenu.replace(/^[^\p{L}\p{N}]+/u,"").trim();
-  const region = regionInput.value.trim();
- 
-  if (!region && !currentCoordinates) {
-    message.textContent = "지역을 입력하거나 현재 위치를 선택해주세요.";
-    return;
-  }
- 
-  const query = `${region ? region+" " : ""}${food} 전문점`;
-  const url = "https://map.naver.com/p/search/" + encodeURIComponent(query);
-  window.open(url,"_blank","noopener,noreferrer");
- 
-  if (currentCoordinates && !region) {
-    message.textContent = "GPS 좌표가 검색어에 반영되지는 않습니다. 네이버 지도에서 주변 지역을 확인해주세요.";
-  }
+
+// ========================================
+// 18. 네이버 지도 전문점 검색
+// ========================================
+
+document.getElementById("searchButton")
+.addEventListener("click", () => {
+
+    if (!selectedMenu) {
+
+        message.textContent =
+            "먼저 룰렛을 돌려주세요.";
+
+        return;
+    }
+
+    // 음식 이름에서 이모지 제거
+    const food = selectedMenu.replace(
+        /^[^\p{L}\p{N}]+/u,
+        ""
+    ).trim();
+
+    const region = regionInput.value.trim();
+
+    if (!region && !currentCoordinates) {
+
+        message.textContent =
+            "지역을 입력하거나 현재 위치를 선택해주세요.";
+
+        return;
+    }
+
+    // 전문점 중심 검색
+    const query =
+        (region ? region + " " : "") +
+        food +
+        " 전문점";
+
+    const url =
+        "https://map.naver.com/p/search/" +
+        encodeURIComponent(query);
+
+    window.open(
+        url,
+        "_blank",
+        "noopener,noreferrer"
+    );
+
+    if (currentCoordinates && !region) {
+
+        message.textContent =
+            "GPS 좌표가 검색어에 직접 반영되지는 않습니다. " +
+            "네이버 지도에서 주변 지역을 확인해주세요.";
+
+    }
+
 });
- 
+
+// ========================================
+// 19. 페이지 초기 실행
+// ========================================
+
+// 메뉴 선택 상태 복원
+loadSelectedMenus();
+
+// 최근 결과 복원
+loadHistory();
+
+// 메뉴 토글 표시
+renderMenuToggles();
+
+// 최근 기록 표시
 renderHistory();
+
 </script>
+
 </body>
 </html>
