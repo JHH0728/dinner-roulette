@@ -402,11 +402,11 @@ input{
 <h2>📋 최근 룰렛 결과</h2>
 
 <p class="subtitle">
-    사이트에 접속할 때마다 기록이 초기화됩니다.
+    페이지를 새로 열거나 새로고침하면 기록이 초기화됩니다.
 </p>
 
 <p id="historyCount">
-    저장된 결과 0 / 5
+    현재 기록 0 / 5
 </p>
 
 <ol id="historyList" class="history-list"></ol>
@@ -537,7 +537,6 @@ const MENU_KEY = "dinnerRouletteSelectedMenus";
 const SOUND_KEY = "dinnerRouletteSound";
 const LAST_MENU_KEY = "dinnerRouletteLastMenu";
 
-// 최근 기록은 현재 페이지에서만 유지
 let history = [];
 let selectedMenus = [...menus];
 let selectedMenu = "";
@@ -547,6 +546,7 @@ let currentCoordinates = null;
 let isSpinning = false;
 let soundEnabled = true;
 let audioContext = null;
+let spinTimer = null;
 
 // ========================================
 // 3. HTML 요소
@@ -570,28 +570,45 @@ const regionInput = document.getElementById("regionInput");
 const soundToggle = document.getElementById("soundToggle");
 
 // ========================================
-// 4. 사이트 접속 시 이전 기록 초기화
+// 4. 이전 기록 완전 초기화
 // ========================================
 
-function clearPreviousSession() {
+function resetRouletteSession() {
 
-    // 현재 페이지 기록 초기화
+    // 실행 중인 룰렛이 있으면 중지
+    if (spinTimer !== null) {
+        clearInterval(spinTimer);
+        spinTimer = null;
+    }
+
+    isSpinning = false;
+
+    // 모든 룰렛 기록 초기화
     history = [];
-    lastMenu = "";
     selectedMenu = "";
+    lastMenu = "";
 
-    // 이전 버전에서 저장한 기록도 삭제
+    // 이전 버전에서 저장한 기록 제거
     try {
         localStorage.removeItem(HISTORY_KEY);
         localStorage.removeItem(LAST_MENU_KEY);
+
+        sessionStorage.removeItem(HISTORY_KEY);
+        sessionStorage.removeItem(LAST_MENU_KEY);
     } catch(e) {
-        console.warn("이전 기록 삭제 실패", e);
+        console.warn("기존 기록 삭제 중 오류:", e);
     }
 
     // 결과 화면 초기화
     result.textContent = "🍽️ 무엇을 먹을까요?";
 
+    // 기록 화면 즉시 갱신
     renderHistory();
+
+    // 메뉴 버튼 상태 복원
+    updateMenuCount();
+
+    message.textContent = "";
 }
 
 // ========================================
@@ -623,7 +640,7 @@ function loadData() {
         soundEnabled = true;
     }
 
-    // 최근 기록과 직전 결과는 불러오지 않음
+    // 기록은 불러오지 않음
 }
 
 // ========================================
@@ -650,10 +667,10 @@ function saveHistory(menu) {
 
     history.push(menu);
 
-    // 현재 접속 중 최근 5개만 유지
+    // 최대 5개만 유지
     history = history.slice(-5);
 
-    // localStorage에 기록하지 않음
+    // 브라우저 저장소에는 기록하지 않음
     renderHistory();
 }
 
@@ -771,7 +788,7 @@ function renderHistory() {
     empty.hidden = history.length > 0;
 
     count.textContent =
-        `저장된 결과 ${history.length} / 5`;
+        `현재 기록 ${history.length} / 5`;
 
     [...history].reverse().forEach((menu, index) => {
 
@@ -996,7 +1013,7 @@ spin.addEventListener("click", () => {
 
     playSpinSound();
 
-    const timer = setInterval(() => {
+    spinTimer = setInterval(() => {
 
         const randomIndex = Math.floor(
             Math.random() * selectedMenus.length
@@ -1013,18 +1030,17 @@ spin.addEventListener("click", () => {
 
         if (ticks >= 20) {
 
-            clearInterval(timer);
+            clearInterval(spinTimer);
+            spinTimer = null;
 
             selectedMenu = getRandomMenu();
 
             result.textContent = selectedMenu;
 
-            // 현재 접속 중에만 직전 결과 유지
             lastMenu = selectedMenu;
 
             playFinishSound();
 
-            // 현재 접속 중에만 최근 기록 누적
             saveHistory(selectedMenu);
 
             isSpinning = false;
@@ -1045,19 +1061,18 @@ spin.addEventListener("click", () => {
 document.getElementById("clearHistory")
 .addEventListener("click", () => {
 
-    if (!history.length) return;
+    if (!history.length && !lastMenu) return;
 
     if (!confirm("모든 룰렛 기록을 삭제할까요?")) {
         return;
     }
 
-    history = [];
-    lastMenu = "";
+    resetRouletteSession();
 
-    renderHistory();
+    renderMenuToggles();
 
     message.textContent =
-        "최근 기록이 초기화되었습니다.";
+        "최근 기록과 직전 당첨 결과가 초기화되었습니다.";
 });
 
 // ========================================
@@ -1272,17 +1287,29 @@ document.getElementById("resetDutch")
 // 21. 페이지 초기화
 // ========================================
 
-// 기존 메뉴 및 효과음 설정은 유지
+// 기존 메뉴 및 효과음 설정만 불러오기
 loadData();
 
-// 사이트 접속 시 이전 룰렛 기록 완전 삭제
-clearPreviousSession();
+// 접속 시 이전 기록 완전 삭제
+resetRouletteSession();
 
-// 메뉴 선택 버튼 표시
+// 메뉴 선택 표시
 renderMenuToggles();
 
-// 효과음 버튼 표시
+// 효과음 상태 표시
 renderSoundButton();
+
+// 브라우저 뒤로 가기 등으로
+// 이전 화면이 복원되는 경우 처리
+window.addEventListener("pageshow", event => {
+
+    if (event.persisted) {
+
+        resetRouletteSession();
+        renderMenuToggles();
+
+    }
+});
 
 </script>
 </body>
