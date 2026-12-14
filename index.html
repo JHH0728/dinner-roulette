@@ -30,10 +30,12 @@ body {
 
 h1 {
     font-size: 26px;
+    margin-bottom: 10px;
 }
 
 .subtitle {
     color: #777;
+    font-size: 14px;
 }
 
 #result {
@@ -53,138 +55,77 @@ button {
     cursor: pointer;
 }
 
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+}
+
 #spin {
     background: #ff6b35;
     color: white;
+    width: 100%;
 }
 
-#spin:disabled {
+#spin:hover {
+    background: #e85a25;
+}
+
+button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
 
-/* 최근 결과 영역 */
+/* 최근 결과 카드 영역 */
+
 .history-section {
     margin-top: 30px;
-    padding: 20px;
-    background: #fff8f3;
-    border-radius: 15px;
+    padding: 20px 15px;
+    background: #fff7ed;
+    border: 2px solid #fed7aa;
+    border-radius: 16px;
 }
 
 .history-section h2 {
     font-size: 20px;
-    margin-top: 0;
+    margin: 0 0 10px;
 }
 
 .history-list {
     list-style: none;
     padding: 0;
-    margin: 15px 0 0;
+    margin: 18px 0 0;
+    display: grid;
+    gap: 10px;
 }
 
 .history-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     background: white;
-    padding: 12px;
-    margin-bottom: 8px;
-    border-radius: 10px;
-    font-size: 16px;
-    border: 1px solid #f0e0d5;
+    border: 1px solid #f2d6c2;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 17px;
+    font-weight: bold;
+    text-align: left;
 }
+
+/* 가장 최근 결과 강조 */
 
 .history-list li:first-child {
-    border: 2px solid #ff6b35;
-    font-weight: bold;
+    background: #ffedd5;
+    border: 2px solid #f97316;
 }
 
-.history-empty {
-    color: #888;
-    font-size: 14px;
-}
-
-/* 지도 검색 영역 */
-.map-section {
-    margin-top: 35px;
-    padding-top: 25px;
-    border-top: 1px solid #eee;
-}
-
-input {
-    width: 100%;
-    padding: 14px;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    font-size: 16px;
-    margin: 12px 0;
-}
-
-#search {
-    width: 100%;
-    background: #03c75a;
-    color: white;
-}
-
-#search:disabled {
-    background: #aaa;
-    cursor: not-allowed;
-}
-
-#location {
-    background: #e9f7ef;
-    color: #087c3b;
-    margin-top: 10px;
-    width: 100%;
-}
-
-#message {
-    color: #666;
-    font-size: 14px;
-    margin-top: 15px;
-    line-height: 1.6;
-}
-
-@media (max-width: 480px) {
-    .container {
-        padding: 25px 15px;
-    }
-
-    h1 {
-        font-size: 23px;
-    }
-
-    #result {
-        font-size: 30px;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<div class="container">
-
-    <h1>🎡 오늘 저녁 뭐 먹지?</h1>
-
-    <p class="subtitle">
-        고민하지 말고 룰렛에 맡겨보세요!
-    </p>
-
-    <!-- 룰렛 결과 -->
-    <div id="result" aria-live="polite">❓</div>
-
-    <button id="spin" type="button">
-        🎲 룰렛 돌리기
-    </button>
-
-    <!-- 최근 결과 5개 -->
-    <div class="history-section">
-
-        <h2>📋 최근 룰렛 결과 TOP 5</h2>
-
-        <p class="subtitle">
-            최근 선택된 음식 5개를 확인하세요!
-        </p>
-
-        <ul id="historyList" class="history-list">
-        </ul>
-
-        <p id="
+.history-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    background: #f3f4f6;
+    border-radius: 50%;
+    font-
