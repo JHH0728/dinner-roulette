@@ -4,8 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>오늘 저녁 뭐 먹지? 🎡</title>
+
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
     background: #f5f6fa;
@@ -14,6 +18,7 @@ body {
     padding: 30px 15px;
     color: #333;
 }
+
 .container {
     background: white;
     max-width: 520px;
@@ -22,8 +27,15 @@ body {
     border-radius: 20px;
     box-shadow: 0 5px 20px rgba(0,0,0,0.08);
 }
-h1 { font-size: 26px; }
-.subtitle { color: #777; }
+
+h1 {
+    font-size: 26px;
+}
+
+.subtitle {
+    color: #777;
+}
+
 #result {
     font-size: 34px;
     font-weight: bold;
@@ -31,6 +43,7 @@ h1 { font-size: 26px; }
     margin: 30px 0;
     min-height: 45px;
 }
+
 button {
     border: none;
     border-radius: 12px;
@@ -39,19 +52,62 @@ button {
     font-weight: bold;
     cursor: pointer;
 }
+
 #spin {
     background: #ff6b35;
     color: white;
 }
+
 #spin:disabled {
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+/* 최근 결과 영역 */
+.history-section {
+    margin-top: 30px;
+    padding: 20px;
+    background: #fff8f3;
+    border-radius: 15px;
+}
+
+.history-section h2 {
+    font-size: 20px;
+    margin-top: 0;
+}
+
+.history-list {
+    list-style: none;
+    padding: 0;
+    margin: 15px 0 0;
+}
+
+.history-list li {
+    background: white;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    font-size: 16px;
+    border: 1px solid #f0e0d5;
+}
+
+.history-list li:first-child {
+    border: 2px solid #ff6b35;
+    font-weight: bold;
+}
+
+.history-empty {
+    color: #888;
+    font-size: 14px;
+}
+
+/* 지도 검색 영역 */
 .map-section {
     margin-top: 35px;
     padding-top: 25px;
     border-top: 1px solid #eee;
 }
+
 input {
     width: 100%;
     padding: 14px;
@@ -60,210 +116,75 @@ input {
     font-size: 16px;
     margin: 12px 0;
 }
+
 #search {
     width: 100%;
     background: #03c75a;
     color: white;
 }
+
 #search:disabled {
     background: #aaa;
     cursor: not-allowed;
 }
+
 #location {
     background: #e9f7ef;
     color: #087c3b;
     margin-top: 10px;
     width: 100%;
 }
+
 #message {
     color: #666;
     font-size: 14px;
     margin-top: 15px;
+    line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 25px 15px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    #result {
+        font-size: 30px;
+    }
 }
 </style>
 </head>
+
 <body>
 
 <div class="container">
 
-<h1>🎡 오늘 저녁 뭐 먹지?</h1>
-<p class="subtitle">고민하지 말고 룰렛에 맡겨보세요!</p>
+    <h1>🎡 오늘 저녁 뭐 먹지?</h1>
 
-<div id="result" aria-live="polite">❓</div>
-
-<button id="spin">🎲 룰렛 돌리기</button>
-
-<div class="map-section">
-    <h2>📍 주변 맛집 찾기</h2>
-    <p>선택된 음식의 맛집을 찾아보세요!</p>
-
-    <input
-        type="text"
-        id="region"
-        placeholder="예: 서울 강남역, 부산 서면"
-        aria-label="맛집 검색 지역"
-    >
-
-    <button id="location" type="button">
-        📍 현재 위치 사용
-    </button>
-
-    <button id="search" type="button" disabled>
-        🗺️ 네이버 지도에서 맛집 찾기
-    </button>
-
-    <p id="message" aria-live="polite">
-        먼저 룰렛을 돌려주세요.
+    <p class="subtitle">
+        고민하지 말고 룰렛에 맡겨보세요!
     </p>
-</div>
 
-</div>
+    <!-- 룰렛 결과 -->
+    <div id="result" aria-live="polite">❓</div>
 
-<script>
-const menus = [
-    "🍕 피자",
-    "🍗 치킨",
-    "🌶️ 마라탕",
-    "🥡 탕수육",
-    "🍔 햄버거",
-    "🥪 샌드위치",
-    "🍜 라면",
-    "🍣 초밥",
-    "🍛 카레",
-    "🍲 부대찌개",
-    "🍖 삼겹살",
-    "🍚 김치찌개",
-    "🍤 새우튀김",
-    "🥟 만두전골",
-    "🍝 파스타",
-    "🌮 타코",
-    "🍙 김밥",
-    "🥘 닭갈비",
-    "🍱 도시락",
-    "🥩 스테이크",
-    "🍜 쌀국수",
-    "🥪 토스트",
-    "🍲 샤브샤브",
-    "🍗 찜닭",
-    "🍳 오므라이스",
-    "🍚 제육덮밥",
-    "🍜 냉면",
-    "🍲 순두부찌개",
-    "🌯 부리또",
-    "🍥 우동"
-];
+    <button id="spin" type="button">
+        🎲 룰렛 돌리기
+    </button>
 
-let selectedMenu = "";
-let currentCoordinates = null;
+    <!-- 최근 결과 5개 -->
+    <div class="history-section">
 
-const result = document.getElementById("result");
-const spinButton = document.getElementById("spin");
-const searchButton = document.getElementById("search");
-const message = document.getElementById("message");
-const regionInput = document.getElementById("region");
+        <h2>📋 최근 룰렛 결과 TOP 5</h2>
 
-spinButton.addEventListener("click", () => {
-    spinButton.disabled = true;
-    searchButton.disabled = true;
-    selectedMenu = "";
-    message.textContent = "룰렛을 돌리는 중입니다.";
+        <p class="subtitle">
+            최근 선택된 음식 5개를 확인하세요!
+        </p>
 
-    let count = 0;
+        <ul id="historyList" class="history-list">
+        </ul>
 
-    const interval = setInterval(() => {
-        result.textContent =
-            menus[Math.floor(Math.random() * menus.length)];
-
-        count++;
-
-        if (count > 20) {
-            clearInterval(interval);
-
-            selectedMenu =
-                menus[Math.floor(Math.random() * menus.length)];
-
-            result.textContent = selectedMenu;
-            spinButton.disabled = false;
-            searchButton.disabled = false;
-
-            message.textContent =
-                "🎉 " + selectedMenu +
-                " 맛집을 네이버 지도에서 찾아보세요!";
-        }
-    }, 80);
-});
-
-document.getElementById("location").addEventListener(
-    "click",
-    () => {
-        if (!navigator.geolocation) {
-            message.textContent =
-                "위치 기능을 지원하지 않는 브라우저입니다.";
-            return;
-        }
-
-        message.textContent = "현재 위치를 확인하는 중입니다.";
-
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                currentCoordinates = {
-                    latitude: position.coords.latitude,
-                    longitude: position.coords.longitude
-                };
-
-                regionInput.value = "";
-                message.textContent =
-                    "현재 위치를 확인했습니다. 맛집 검색을 눌러주세요.";
-            },
-            () => {
-                message.textContent =
-                    "위치 확인에 실패했습니다. 지역명을 직접 입력해주세요.";
-            },
-            { timeout: 10000 }
-        );
-    }
-);
-
-regionInput.addEventListener("input", () => {
-    currentCoordinates = null;
-});
-
-searchButton.addEventListener("click", () => {
-    if (!selectedMenu) {
-        message.textContent = "먼저 룰렛을 돌려주세요.";
-        return;
-    }
-
-    const food = selectedMenu.replace(
-        /^[^\p{L}\p{N}]+/u, ""
-    ).trim();
-
-    const region = regionInput.value.trim();
-
-    let query = "";
-
-    if (region) {
-        query = region + " " + food + " 전문점";
-    } else if (currentCoordinates) {
-        query = food + " 전문점";
-    } else {
-        message.textContent =
-            "지역을 입력하거나 현재 위치를 선택해주세요.";
-        return;
-    }
-
-    const url =
-        "https://map.naver.com/p/search/" +
-        encodeURIComponent(query);
-
-    if (currentCoordinates && !region) {
-        message.textContent =
-            "네이버 지도에서 검색 결과를 확인하고 주변 지역을 설정해주세요.";
-    }
-
-    window.open(url, "_blank", "noopener,noreferrer");
-});
-</script>
-
-</body>
-</html>
+        <p id="
