@@ -401,6 +401,10 @@ input{
 
 <h2>📋 최근 룰렛 결과</h2>
 
+<p class="subtitle">
+    사이트에 접속할 때마다 기록이 초기화됩니다.
+</p>
+
 <p id="historyCount">
     저장된 결과 0 / 5
 </p>
@@ -453,6 +457,7 @@ input{
 </p>
 
 <div class="dutch-field">
+
 <label for="totalAmount">
     💵 총 식사 금액 (원)
 </label>
@@ -466,9 +471,11 @@ input{
     step="1"
     inputmode="numeric"
 >
+
 </div>
 
 <div class="dutch-field">
+
 <label for="peopleCount">
     👥 사람 수 (명)
 </label>
@@ -482,6 +489,7 @@ input{
     step="1"
     inputmode="numeric"
 >
+
 </div>
 
 <div class="dutch-result" aria-live="polite">
@@ -529,6 +537,7 @@ const MENU_KEY = "dinnerRouletteSelectedMenus";
 const SOUND_KEY = "dinnerRouletteSound";
 const LAST_MENU_KEY = "dinnerRouletteLastMenu";
 
+// 최근 기록은 현재 페이지에서만 유지
 let history = [];
 let selectedMenus = [...menus];
 let selectedMenu = "";
@@ -561,7 +570,32 @@ const regionInput = document.getElementById("regionInput");
 const soundToggle = document.getElementById("soundToggle");
 
 // ========================================
-// 4. 저장 데이터 불러오기
+// 4. 사이트 접속 시 이전 기록 초기화
+// ========================================
+
+function clearPreviousSession() {
+
+    // 현재 페이지 기록 초기화
+    history = [];
+    lastMenu = "";
+    selectedMenu = "";
+
+    // 이전 버전에서 저장한 기록도 삭제
+    try {
+        localStorage.removeItem(HISTORY_KEY);
+        localStorage.removeItem(LAST_MENU_KEY);
+    } catch(e) {
+        console.warn("이전 기록 삭제 실패", e);
+    }
+
+    // 결과 화면 초기화
+    result.textContent = "🍽️ 무엇을 먹을까요?";
+
+    renderHistory();
+}
+
+// ========================================
+// 5. 메뉴 및 효과음 설정 불러오기
 // ========================================
 
 function loadData() {
@@ -583,46 +617,21 @@ function loadData() {
     }
 
     try {
-        const savedHistory = JSON.parse(
-            localStorage.getItem(HISTORY_KEY) || "[]"
-        );
-
-        if (Array.isArray(savedHistory)) {
-            history = savedHistory
-                .filter(item => typeof item === "string")
-                .slice(-5);
-        }
-    } catch(e) {
-        console.warn("기록 불러오기 실패", e);
-    }
-
-    try {
         soundEnabled =
             localStorage.getItem(SOUND_KEY) !== "false";
     } catch(e) {
         soundEnabled = true;
     }
 
-    try {
-        lastMenu = localStorage.getItem(LAST_MENU_KEY) || "";
-
-        if (!menus.includes(lastMenu)) {
-            lastMenu = history.length
-                ? history[history.length - 1]
-                : "";
-        }
-    } catch(e) {
-        lastMenu = history.length
-            ? history[history.length - 1]
-            : "";
-    }
+    // 최근 기록과 직전 결과는 불러오지 않음
 }
 
 // ========================================
-// 5. 저장 기능
+// 6. 메뉴 설정 저장
 // ========================================
 
 function saveMenus() {
+
     try {
         localStorage.setItem(
             MENU_KEY,
@@ -633,26 +642,23 @@ function saveMenus() {
     }
 }
 
+// ========================================
+// 7. 최근 결과 누적
+// ========================================
+
 function saveHistory(menu) {
 
     history.push(menu);
 
+    // 현재 접속 중 최근 5개만 유지
     history = history.slice(-5);
 
-    try {
-        localStorage.setItem(
-            HISTORY_KEY,
-            JSON.stringify(history)
-        );
-    } catch(e) {
-        console.warn("기록 저장 실패", e);
-    }
-
+    // localStorage에 기록하지 않음
     renderHistory();
 }
 
 // ========================================
-// 6. 메뉴 토글
+// 8. 메뉴 토글
 // ========================================
 
 function renderMenuToggles() {
@@ -709,7 +715,7 @@ function renderMenuToggles() {
 }
 
 // ========================================
-// 7. 선택 메뉴 개수
+// 9. 선택 메뉴 개수
 // ========================================
 
 function updateMenuCount() {
@@ -733,10 +739,11 @@ function updateMenuCount() {
 }
 
 // ========================================
-// 8. 전체 선택 / 전체 해제
+// 10. 전체 선택 / 전체 해제
 // ========================================
 
 selectAll.addEventListener("click", () => {
+
     if (isSpinning) return;
 
     selectedMenus = [...menus];
@@ -745,6 +752,7 @@ selectAll.addEventListener("click", () => {
 });
 
 deselectAll.addEventListener("click", () => {
+
     if (isSpinning) return;
 
     selectedMenus = [];
@@ -753,7 +761,7 @@ deselectAll.addEventListener("click", () => {
 });
 
 // ========================================
-// 9. 최근 결과 표시
+// 11. 최근 결과 표시
 // ========================================
 
 function renderHistory() {
@@ -778,33 +786,27 @@ function renderHistory() {
 }
 
 // ========================================
-// 10. 랜덤 추첨
+// 12. 랜덤 추첨
 // ========================================
 
-// 선택된 메뉴 중 직전 결과를 제외하고 추첨
 function getRandomMenu() {
 
     if (selectedMenus.length === 0) {
         return null;
     }
 
-    // 메뉴가 1개라면 그대로 반환
     if (selectedMenus.length === 1) {
         return selectedMenus[0];
     }
 
-    // 직전 결과 제외
     const candidates = selectedMenus.filter(
         menu => menu !== lastMenu
     );
 
-    // 직전 결과가 현재 선택 목록에 없으면
-    // 전체 선택 메뉴를 대상으로 추첨
     const pool = candidates.length > 0
         ? candidates
         : selectedMenus;
 
-    // 균등 랜덤 선택
     const randomIndex = Math.floor(
         Math.random() * pool.length
     );
@@ -813,7 +815,7 @@ function getRandomMenu() {
 }
 
 // ========================================
-// 11. Web Audio 효과음
+// 13. Web Audio 효과음
 // ========================================
 
 function getAudioContext() {
@@ -915,7 +917,6 @@ function playSpinSound() {
             0.12,
             0.055
         );
-
     });
 }
 
@@ -933,7 +934,7 @@ function playFinishSound() {
 }
 
 // ========================================
-// 12. 효과음 ON/OFF
+// 14. 효과음 ON/OFF
 // ========================================
 
 function renderSoundButton() {
@@ -970,7 +971,7 @@ soundToggle.addEventListener("click", () => {
 });
 
 // ========================================
-// 13. 룰렛 실행
+// 15. 룰렛 실행
 // ========================================
 
 spin.addEventListener("click", () => {
@@ -997,7 +998,6 @@ spin.addEventListener("click", () => {
 
     const timer = setInterval(() => {
 
-        // 회전 중에는 선택된 메뉴를 표시
         const randomIndex = Math.floor(
             Math.random() * selectedMenus.length
         );
@@ -1015,25 +1015,16 @@ spin.addEventListener("click", () => {
 
             clearInterval(timer);
 
-            // 직전 결과와 중복되지 않도록 최종 추첨
             selectedMenu = getRandomMenu();
 
             result.textContent = selectedMenu;
 
-            // 다음 추첨을 위해 직전 결과 저장
+            // 현재 접속 중에만 직전 결과 유지
             lastMenu = selectedMenu;
-
-            try {
-                localStorage.setItem(
-                    LAST_MENU_KEY,
-                    lastMenu
-                );
-            } catch(e) {
-                console.warn("직전 결과 저장 실패", e);
-            }
 
             playFinishSound();
 
+            // 현재 접속 중에만 최근 기록 누적
             saveHistory(selectedMenu);
 
             isSpinning = false;
@@ -1048,7 +1039,7 @@ spin.addEventListener("click", () => {
 });
 
 // ========================================
-// 14. 최근 기록 초기화
+// 16. 최근 기록 초기화
 // ========================================
 
 document.getElementById("clearHistory")
@@ -1061,18 +1052,16 @@ document.getElementById("clearHistory")
     }
 
     history = [];
-
-    try {
-        localStorage.removeItem(HISTORY_KEY);
-    } catch(e) {
-        console.warn("기록 삭제 실패", e);
-    }
+    lastMenu = "";
 
     renderHistory();
+
+    message.textContent =
+        "최근 기록이 초기화되었습니다.";
 });
 
 // ========================================
-// 15. 현재 위치 확인
+// 17. 현재 위치 확인
 // ========================================
 
 document.getElementById("locationButton")
@@ -1117,12 +1106,11 @@ document.getElementById("locationButton")
         },
 
         {timeout:10000}
-
     );
 });
 
 // ========================================
-// 16. 지역 입력
+// 18. 지역 입력
 // ========================================
 
 regionInput.addEventListener("input", () => {
@@ -1130,7 +1118,7 @@ regionInput.addEventListener("input", () => {
 });
 
 // ========================================
-// 17. 네이버 지도 전문점 검색
+// 19. 네이버 지도 전문점 검색
 // ========================================
 
 document.getElementById("searchButton")
@@ -1183,7 +1171,7 @@ document.getElementById("searchButton")
 });
 
 // ========================================
-// 18. 더치페이 계산기
+// 20. 더치페이 계산기
 // ========================================
 
 const totalAmountInput =
@@ -1281,15 +1269,19 @@ document.getElementById("resetDutch")
 });
 
 // ========================================
-// 19. 페이지 초기화
+// 21. 페이지 초기화
 // ========================================
 
+// 기존 메뉴 및 효과음 설정은 유지
 loadData();
 
+// 사이트 접속 시 이전 룰렛 기록 완전 삭제
+clearPreviousSession();
+
+// 메뉴 선택 버튼 표시
 renderMenuToggles();
 
-renderHistory();
-
+// 효과음 버튼 표시
 renderSoundButton();
 
 </script>
