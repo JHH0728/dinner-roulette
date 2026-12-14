@@ -3,51 +3,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>저녁 식사 룰렛(30개)</title>
+<title>오늘 저녁 뭐 먹지? 🎡</title>
 <style>
-body{
+* { box-sizing: border-box; }
+body {
     font-family: Arial, sans-serif;
-    text-align:center;
-    background:#f4f4f4;
-    padding-top:100px;
+    background: #f5f6fa;
+    text-align: center;
+    margin: 0;
+    padding: 30px 15px;
+    color: #333;
 }
-.container{
-    background:white;
-    max-width:500px;
-    margin:auto;
-    padding:30px;
-    border-radius:15px;
-    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+.container {
+    background: white;
+    max-width: 520px;
+    margin: auto;
+    padding: 30px 20px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
 }
-h1{
-    color:#333;
+h1 { font-size: 26px; }
+.subtitle { color: #777; }
+#result {
+    font-size: 34px;
+    font-weight: bold;
+    color: #ff6b35;
+    margin: 30px 0;
+    min-height: 45px;
 }
-#result{
-    font-size:32px;
-    font-weight:bold;
-    margin:30px 0;
-    color:#2563eb;
+button {
+    border: none;
+    border-radius: 12px;
+    padding: 15px 25px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
 }
-button{
-    background:#2563eb;
-    color:white;
-    border:none;
-    padding:15px 30px;
-    font-size:18px;
-    border-radius:10px;
-    cursor:pointer;
+#spin {
+    background: #ff6b35;
+    color: white;
 }
-button:hover{
-    background:#1d4ed8;
+#spin:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+.map-section {
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px solid #eee;
+}
+input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    margin: 12px 0;
+}
+#search {
+    width: 100%;
+    background: #03c75a;
+    color: white;
+}
+#search:disabled {
+    background: #aaa;
+    cursor: not-allowed;
+}
+#location {
+    background: #e9f7ef;
+    color: #087c3b;
+    margin-top: 10px;
+    width: 100%;
+}
+#message {
+    color: #666;
+    font-size: 14px;
+    margin-top: 15px;
 }
 </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>🍽️ 저녁 식사 룰렛(30개)</h1>
-    <div id="result">❓</div>
-    <button onclick="spinRoulette()">룰렛 돌리기</button>
+
+<h1>🎡 오늘 저녁 뭐 먹지?</h1>
+<p class="subtitle">고민하지 말고 룰렛에 맡겨보세요!</p>
+
+<div id="result" aria-live="polite">❓</div>
+
+<button id="spin">🎲 룰렛 돌리기</button>
+
+<div class="map-section">
+    <h2>📍 주변 맛집 찾기</h2>
+    <p>선택된 음식의 맛집을 찾아보세요!</p>
+
+    <input
+        type="text"
+        id="region"
+        placeholder="예: 서울 강남역, 부산 서면"
+        aria-label="맛집 검색 지역"
+    >
+
+    <button id="location" type="button">
+        📍 현재 위치 사용
+    </button>
+
+    <button id="search" type="button" disabled>
+        🗺️ 네이버 지도에서 맛집 찾기
+    </button>
+
+    <p id="message" aria-live="polite">
+        먼저 룰렛을 돌려주세요.
+    </p>
+</div>
+
 </div>
 
 <script>
@@ -84,23 +153,116 @@ const menus = [
     "🍥 우동"
 ];
 
-function spinRoulette() {
+let selectedMenu = "";
+let currentCoordinates = null;
+
+const result = document.getElementById("result");
+const spinButton = document.getElementById("spin");
+const searchButton = document.getElementById("search");
+const message = document.getElementById("message");
+const regionInput = document.getElementById("region");
+
+spinButton.addEventListener("click", () => {
+    spinButton.disabled = true;
+    searchButton.disabled = true;
+    selectedMenu = "";
+    message.textContent = "룰렛을 돌리는 중입니다.";
+
     let count = 0;
 
     const interval = setInterval(() => {
-        document.getElementById("result").innerText =
+        result.textContent =
             menus[Math.floor(Math.random() * menus.length)];
 
         count++;
 
-        if (count > 60) {
+        if (count > 20) {
             clearInterval(interval);
 
-            document.getElementById("result").innerText =
+            selectedMenu =
                 menus[Math.floor(Math.random() * menus.length)];
+
+            result.textContent = selectedMenu;
+            spinButton.disabled = false;
+            searchButton.disabled = false;
+
+            message.textContent =
+                "🎉 " + selectedMenu +
+                " 맛집을 네이버 지도에서 찾아보세요!";
         }
     }, 80);
-}
+});
+
+document.getElementById("location").addEventListener(
+    "click",
+    () => {
+        if (!navigator.geolocation) {
+            message.textContent =
+                "위치 기능을 지원하지 않는 브라우저입니다.";
+            return;
+        }
+
+        message.textContent = "현재 위치를 확인하는 중입니다.";
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                currentCoordinates = {
+                    latitude: position.coords.latitude,
+                    longitude: position.coords.longitude
+                };
+
+                regionInput.value = "";
+                message.textContent =
+                    "현재 위치를 확인했습니다. 맛집 검색을 눌러주세요.";
+            },
+            () => {
+                message.textContent =
+                    "위치 확인에 실패했습니다. 지역명을 직접 입력해주세요.";
+            },
+            { timeout: 10000 }
+        );
+    }
+);
+
+regionInput.addEventListener("input", () => {
+    currentCoordinates = null;
+});
+
+searchButton.addEventListener("click", () => {
+    if (!selectedMenu) {
+        message.textContent = "먼저 룰렛을 돌려주세요.";
+        return;
+    }
+
+    const food = selectedMenu.replace(
+        /^[^\p{L}\p{N}]+/u, ""
+    ).trim();
+
+    const region = regionInput.value.trim();
+
+    let query = "";
+
+    if (region) {
+        query = region + " " + food + " 맛집";
+    } else if (currentCoordinates) {
+        query = food + " 맛집";
+    } else {
+        message.textContent =
+            "지역을 입력하거나 현재 위치를 선택해주세요.";
+        return;
+    }
+
+    const url =
+        "https://map.naver.com/p/search/" +
+        encodeURIComponent(query);
+
+    if (currentCoordinates && !region) {
+        message.textContent =
+            "네이버 지도에서 검색 결과를 확인하고 주변 지역을 설정해주세요.";
+    }
+
+    window.open(url, "_blank", "noopener,noreferrer");
+});
 </script>
 
 </body>
