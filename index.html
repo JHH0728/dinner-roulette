@@ -243,9 +243,9 @@ searchButton.addEventListener("click", () => {
     let query = "";
 
     if (region) {
-        query = region + " " + food + " 맛집";
+        query = region + " " + food + " 전문점";
     } else if (currentCoordinates) {
-        query = food + " 맛집";
+        query = food + " 전문점";
     } else {
         message.textContent =
             "지역을 입력하거나 현재 위치를 선택해주세요.";
